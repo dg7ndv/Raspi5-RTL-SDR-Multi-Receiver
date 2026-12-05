@@ -1,8 +1,12 @@
 # Raspi5 RTL-SDR Multi Receiver – QO-100 DATV with 1–4 RTL-SDR sticks on a Raspberry Pi 5
 
-> **Hinweis:** Getestet wurde mit **4 Sticks**; dabei ist der Raspberry Pi 5 je nach Datenrate (Symbolrate der empfangenen Signale) schon gut ausgelastet. Im Zweifel weniger Sticks je Pi und lieber mehrere Pis (per MQTT) benutzen. Es ist eingebaut, dass man RTL-Sticks an beliebig vielen Raspis (und auch PCs) im Netz anschließen kann; das Programm nutzt sie dann als zusätzliche Receiver.
-> **Note:** Tested with **4 sticks**; the Raspberry Pi 5 is already well loaded then, depending on the data rate (symbol rate of the received signals). When in doubt, use fewer sticks per Pi and several Pis (via MQTT) instead. RTL sticks can be connected to any number of Raspberry Pis (and PCs) on the network; the program then uses them as additional receivers.
-> Der MultiPlayer wurde bisher nur unter **Ubuntu** getestet. / The MultiPlayer has only been tested on **Ubuntu** so far.
+> **Hinweis:** Getestet wurde der Empfang rein mit Webseiten (ohne Client am PC, also nur der Dienst am Raspberry Pi 5) und mit einem Client, der die 4 Signale in einem Fenster unter Ubuntu darstellt (der MultiPlayer wurde bisher nur unter Ubuntu getestet).
+>
+> Getestet wurde mit **4 Sticks**; dabei ist der Raspberry Pi 5 je nach Datenrate (Symbolrate der empfangenen Signale) schon gut ausgelastet. Im Zweifel weniger Sticks je Pi und lieber mehrere Pis (per MQTT) benutzen. Es ist eingebaut, dass man RTL-Sticks an beliebig vielen Raspis im Netz anschließen kann; das Programm nutzt sie dann als zusätzliche Receiver. Dazu wird ein zusätzlicher Dienst installiert. Die meiste Rechenzeit braucht das Suchen der Symbolrate und des FEC; deshalb lagert er die Suche je nach CPU-Last aus.
+>
+> **Note:** Reception was tested purely with web pages (no client on a PC, only the service on the Raspberry Pi 5) and with a client that shows the 4 signals in one window on Ubuntu (the MultiPlayer has only been tested on Ubuntu so far).
+>
+> Tested with **4 sticks**; the Raspberry Pi 5 is already well loaded then, depending on the data rate (symbol rate of the received signals). When in doubt, use fewer sticks per Pi and several Pis (via MQTT) instead. RTL sticks can be connected to any number of Raspberry Pis on the network; the program then uses them as additional receivers. An additional service is installed for this. Most of the CPU time goes into searching for the symbol rate and the FEC, so it offloads the search depending on CPU load.
 
 **Receive several QO-100 narrowband DATV signals (DVB-S2) at once with 1–4 cheap RTL-SDR sticks (up to 10 with an active USB-3 hub)** on a headless Raspberry Pi 5 and serve them to your home network.
 Each stick gets its own UDP multicast video stream; the service finds the signals itself (BATC spectrum), assigns them to free sticks, decodes call sign, MER and level, and watches the beacon.
