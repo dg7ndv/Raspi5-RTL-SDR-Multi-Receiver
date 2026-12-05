@@ -52,6 +52,22 @@ cd RTL-SDR-datvRX-Dienst
 
 **Without MQTT** (`--mqtt aus`, or an empty `mqtt =` in `dienst.conf`) the service runs on its own on one Pi: web pages, JSON API and streams work as usual, but **no offloading to other Raspberry Pis is possible** and the function is switched off. / **Ohne MQTT** (`--mqtt aus` oder leeres `mqtt =` in der `dienst.conf`) läuft der Dienst allein auf einem Pi: Webseite, API und Streams funktionieren, aber es ist **keine Auslagerung an andere Raspis möglich**, die Funktion ist abgeschaltet. Ohne `--mqtt` bleibt der Broker der Vorlage eingetragen.
 
+**MQTT broker (only needed for several Pis):** the broker can run on one of the Raspberry Pis, e.g. the first one. / Der MQTT-Broker (Mosquitto) wird nur bei mehreren Pis gebraucht und kann auf einem der Raspis laufen, z. B. dem ersten:
+
+```bash
+# on the Pi that should host the broker
+sudo apt-get update
+sudo apt-get install -y mosquitto mosquitto-clients
+# Mosquitto 2.x only listens on localhost by default - allow the home network (no password, trusted LAN only):
+printf 'listener 1883\nallow_anonymous true\n' | sudo tee /etc/mosquitto/conf.d/lan.conf
+sudo systemctl enable --now mosquitto
+sudo systemctl restart mosquitto
+# test from another computer:
+mosquitto_sub -h <BROKER-IP> -t 'qo100/#' -v
+```
+
+Then give every Pi / client the same broker: `--mqtt <BROKER-IP>` (installer, optional `:1883`). / Danach bei allen Pis und Clients denselben Broker angeben: `--mqtt <BROKER-IP>`.
+
 Raspberry Pi 5 (64-bit) is required for real-time decoding (measured factor 0.29 on the beacon; a Pi 4 is too slow).
 
 ## Layout
