@@ -1,7 +1,7 @@
 # Raspi5 RTL-SDR Multi Receiver – QO-100 DATV with 1–4 RTL-SDR sticks on a Raspberry Pi 5
 
-> **Hinweis / Note:** Der Dienst kann bis zu **10 RTL-SDR-Sticks** verwalten (mit aktivem USB-3-Hub). Mit **4 Sticks** ist der Raspberry Pi 5 je nach Datenrate (Symbolrate der empfangenen Signale) aber schon gut ausgelastet – im Zweifel weniger Sticks je Pi und lieber mehrere Pis (per MQTT) benutzen.
-> The service can handle up to **10 RTL-SDR sticks** (with an active USB 3 hub), but with **4 sticks** the Raspberry Pi 5 is already well loaded, depending on the data rate of the received signals - use fewer sticks per Pi and several Pis (via MQTT) instead.
+> **Hinweis:** Getestet wurde mit **4 Sticks**; dabei ist der Raspberry Pi 5 je nach Datenrate (Symbolrate der empfangenen Signale) schon gut ausgelastet. Im Zweifel weniger Sticks je Pi und lieber mehrere Pis (per MQTT) benutzen. Es ist eingebaut, dass man RTL-Sticks an beliebig vielen Raspis (und auch PCs) im Netz anschließen kann; das Programm nutzt sie dann als zusätzliche Receiver.
+> **Note:** Tested with **4 sticks**; the Raspberry Pi 5 is already well loaded then, depending on the data rate (symbol rate of the received signals). When in doubt, use fewer sticks per Pi and several Pis (via MQTT) instead. RTL sticks can be connected to any number of Raspberry Pis (and PCs) on the network; the program then uses them as additional receivers.
 > Der MultiPlayer wurde bisher nur unter **Ubuntu** getestet. / The MultiPlayer has only been tested on **Ubuntu** so far.
 
 **Receive several QO-100 narrowband DATV signals (DVB-S2) at once with 1–4 cheap RTL-SDR sticks (up to 10 with an active USB-3 hub)** on a headless Raspberry Pi 5 and serve them to your home network.
