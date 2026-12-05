@@ -11,6 +11,8 @@
 <tr><td><b>MultiPlayer</b> (<code>multiplayer.py</code>)</td><td>Fenster am PC: je aktivem Stick ein Player, Quad, Fensterlagen, Text im Player, Steuerung des Dienstes</td><td>ANLEITUNG.html, Abschnitt MultiPlayer</td></tr>
 <tr><td><b>Zapper</b> (<code>zapper.py</code>, einzeln am PC) und <b>Wächter</b> (<code>qo100_wacht.py</code>, <code>waechter_mqtt.py</code>)</td><td>VLC-Zapper am PC, Protokoll der Signale, MQTT-Wächter am Hauspi (dieser Text unten)</td><td><a href="ANLEITUNG_zapper.html">ANLEITUNG_zapper.html</a></td></tr>
 <tr><td><code>dienst_client.py</code>, <code>datv_core.py</code>, <code>signal_da.py</code></td><td>gemeinsame Bausteine (API-Client, MER/Rufzeichen/Pegel)</td><td>im Quelltext</td></tr></table>
+<h2>Änderungen</h2>
+<p><b>0.5.3:</b> <code>datvrx_rx.sh</code>: breite Signale (Bake 1,5&nbsp;MS/s im 2,88-MS/s-Fenster, 1&nbsp;MS/s bei 2,4&nbsp;MS/s) liegen jetzt in der Fenstermitte (Reserve 60 &rarr; 250&nbsp;kHz); vorher Lock, aber nur fehlerhafte Frames. Tipp: <code>verstaerkung_db = 0</code> (Tuner-Automatik) in <code>dienst.conf</code> für die Bake mit R820T-Sticks. English: see README.md.</p>
 <h2>Läuft auf</h2>
 <p>Hauspi <code>pi@192.168.0.10</code>, Dienst <code>qo100-waechter</code> (systemd), Broker <code>127.0.0.1:1883</code> dort (Mosquitto im Docker, anonym).</p>
 <h2>MQTT-Themen (Prefix <code>qo100</code>)</h2>

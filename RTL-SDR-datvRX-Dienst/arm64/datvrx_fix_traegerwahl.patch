@@ -1,0 +1,104 @@
+diff -ru -x obj datvrx_quellen/DATVision/core/src/dvbs/dvbs_rx.cpp datvrx_quellen/DATVision_test/core/src/dvbs/dvbs_rx.cpp
+--- datvrx_quellen/DATVision/core/src/dvbs/dvbs_rx.cpp	2026-11-11 21:28:46.642617752 +0100
++++ datvrx_quellen/DATVision_test/core/src/dvbs/dvbs_rx.cpp	2026-11-28 23:50:38.706681308 +0100
+@@ -22,6 +22,8 @@
+ #include <cstring>
+ #include <mutex>
+ #include <thread>
++#include <cstdlib>
++static double dvbsEnvNum(const char* n, double d) { const char* e = std::getenv(n); return (e && *e) ? std::atof(e) : d; }   // Test: Umgebungsvariablen (Standard = Originalverhalten)
+ 
+ namespace dect2 {
+ using namespace dvbs;
+@@ -162,6 +164,7 @@
+     Mode mode = kSearch;
+     std::atomic<uint64_t> inputCount{0};
+     uint64_t reportAt = 0;
++    uint64_t surveyAt = 0;
+     SpectrumEstimator spec;
+     SpectrumResult specRes;
+     std::vector<float> psdDb;
+@@ -229,7 +232,7 @@
+ 
+     void resetState() {
+         mode = kSearch;
+-        inputCount = 0; reportAt = 0;
++        inputCount = 0; reportAt = 0; surveyAt = 0;
+         spec.reset();
+         specRes = SpectrumResult();
+         searchTries = 0;
+@@ -298,9 +301,14 @@
+ 
+     // ------------------------------------------------------------------------ search: spectrum -> front end
+     void doSearch() {
+-        if (spec.segments() < 48) return;
++        static const int needSegs = (int)dvbsEnvNum("DATVRX_SEARCH_SEGS", 48);   // Standard 48 = Original
++        if (spec.segments() < needSegs) return;
+         spec.setPick(pickOn.load(), pickHz.load());
+         specRes = spec.analyse();
++        if (getenv("DATVRX_DEBUG")) {
++            fprintf(stderr, "dbg search: segs %d pick %d pickHz %.0f -> centre %.0f rate %.0f lo %.0f hi %.0f z %.1f fit %.2f snr %.1f valid %d\n", spec.segments(), (int)pickOn.load(), pickHz.load(), specRes.centerHz, specRes.rateHz, specRes.edgeLoHz, specRes.edgeHiHz, specRes.zscore, specRes.fitRms, specRes.snrDb, (int)specRes.valid);
++            for (const auto& c : spec.analyseAll(16)) fprintf(stderr, "dbg   carrier centre %.0f rate %.0f lo %.0f hi %.0f z %.1f fit %.2f snr %.1f\n", c.centerHz, c.rateHz, c.edgeLoHz, c.edgeHiHz, c.zscore, c.fitRms, c.snrDb);
++        }
+         surveyUpdate();
+         spec.display(psdDb, 512);
+         const double manual = manualRs.load();
+@@ -913,7 +921,9 @@
+     I.cidFeed(x, n);
+     if (I.inputCount >= I.reportAt) {
+         I.reportAt = I.inputCount + (uint64_t)(0.25 * I.fs);
+-        if (I.mode != Impl::kSearch && I.spec.segments() >= 8) {
++        static const double surveySec = dvbsEnvNum("DATVRX_SURVEY_SEC", 0.25);   // Standard 0,25 s = Original
++        if (I.mode != Impl::kSearch && I.spec.segments() >= 8 && I.inputCount >= I.surveyAt) {
++            I.surveyAt = I.inputCount + (uint64_t)(surveySec * I.fs);
+             I.spec.setPick(I.pickOn.load(), I.pickHz.load());
+             I.specRes = I.spec.analyse();
+             I.surveyUpdate();
+diff -ru -x obj datvrx_quellen/DATVision/core/src/dvbs/dvbs_spec.cpp datvrx_quellen/DATVision_test/core/src/dvbs/dvbs_spec.cpp
+--- datvrx_quellen/DATVision/core/src/dvbs/dvbs_spec.cpp	2026-11-11 21:28:46.646617753 +0100
++++ datvrx_quellen/DATVision_test/core/src/dvbs/dvbs_spec.cpp	2026-11-28 23:51:33.468348397 +0100
+@@ -306,6 +306,13 @@
+             continue;
+         }
+         if (r.zscore < 8.f) break;
++        {   // Blanking leaves a notch; the next pass can then "find" a carrier spanning the whole band around it (e.g. 1.4 Msym/s around a real 0.33 one) with almost the same centre.
++            // It must not win the pick on a tie of a few hundred Hz (DL1LQ, 28.11.2026): a candidate that contains a carrier found before and is much wider is such a residue, the search ends there.
++            bool residue = false;
++            for (const auto& f : found)
++                if (f.centerHz > r.edgeLoHz && f.centerHz < r.edgeHiHz && (r.edgeHiHz - r.edgeLoHz) > 1.8 * (f.edgeHiHz - f.edgeLoHz)) residue = true;
++            if (residue) break;
++        }
+         found.push_back(r);
+         const double bin = fs / n, w = r.edgeHiHz - r.edgeLoHz;
+         const int a = std::max(0, (int)std::floor((r.edgeLoHz - 0.35 * w) / bin + n / 2.0)), b = std::min(n - 1, (int)std::ceil((r.edgeHiHz + 0.35 * w) / bin + n / 2.0));
+diff -ru -x obj datvrx_quellen/DATVision/tools/datvrx.cpp datvrx_quellen/DATVision_test/tools/datvrx.cpp
+--- datvrx_quellen/DATVision/tools/datvrx.cpp	2026-11-11 21:28:46.650617755 +0100
++++ datvrx_quellen/DATVision_test/tools/datvrx.cpp	2026-11-28 20:27:57.352957277 +0100
+@@ -6,6 +6,7 @@
+ //
+ //   datvrx [input|-] --rate Msps [--format cu8|cs8|cs16|cf32] [-o out.ts|-] [--rs Msym/s] [--std 0|1|2] [--roll 0.35]
+ //          [--carrier kHz] [--isi n] [--pls n] [--secs s] [--realtime | --no-realtime] [--quiet]
++//          [--survey-sec s] [--search-segs n]
+ //
+ // Example (Linux, RTL-SDR on the QO-100 wide band transponder with a 9750 MHz LNB, the 1 Msym/s area):
+ //   rtl_sdr -f 745250000 -s 2400000 -g 40 - | datvrx - --rate 2.4 --format cu8 | ffplay -
+@@ -54,7 +55,9 @@
+             "  --cells n        four times a second, the last n symbols (at most 2048) on a \"datvrx cells\" status line\n"
+             "                   in hex: I then Q per symbol, each a byte 128 + 64 x value (for constellation displays);\n"
+             "                   while locked also a \"datvrx carrier\" line with the tracked carrier offset in Hz\n"
+-            "  --quiet          no status lines\n",
++            "  --quiet          no status lines\n"
++            "  --survey-sec s   while locked, run the carrier survey only every s seconds (default 0.25 = original; 3 saves CPU)\n"
++            "  --search-segs n  while searching, wait for n spectrum segments before analysing (default 48 = original; 192 saves CPU)\n",
+             dvbsMinAutoSymbolRate(2.4e6) / 1e3);
+ }
+ 
+@@ -89,6 +92,8 @@
+         else if (a == "--no-realtime") realtime = 0;
+         else if (a == "--cells") cellsOut = std::max(0, std::min(2048, atoi(next().c_str())));
+         else if (a == "--quiet") quiet = true;
++        else if (a == "--survey-sec") setenv("DATVRX_SURVEY_SEC", next().c_str(), 1);
++        else if (a == "--search-segs") setenv("DATVRX_SEARCH_SEGS", next().c_str(), 1);
+         else if (a == "-h" || a == "--help") { usage(); return 0; }
+         else if (!haveInput && (a == "-" || a[0] != '-')) { in = a; haveInput = true; }
+         else { fprintf(stderr, "unknown option %s\n", a.c_str()); usage(); return 1; }

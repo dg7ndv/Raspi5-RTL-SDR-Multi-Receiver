@@ -98,7 +98,7 @@ esac
 RF_HZ=$(awk -v f="$FREQ" -v lo="$LO" 'BEGIN{ if (f > lo) f = f - lo; printf "%d", f * 1000000 + 0.5 }')
 # Versatz: Station 300 kHz neben die Mitte (Gleichspannungsspitze), wenn das Signal (Breite ~1,35 x SR) noch hineinpasst
 if [ -z "$CARRIER" ]; then
-    CARRIER=$(awk -v sr="$SR" -v r="$RATE" 'BEGIN{ half = r * 500; need = (sr > 0 ? sr : 1000) * 0.675 + 300 + 60;
+    CARRIER=$(awk -v sr="$SR" -v r="$RATE" 'BEGIN{ half = r * 500; need = (sr > 0 ? sr : 1000) * 0.675 + 300 + 250;
                                             print (need < half ? 300 : 0) }')
 fi
 TUNE_HZ=$(( RF_HZ - CARRIER * 1000 ))

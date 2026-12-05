@@ -57,6 +57,16 @@ Raspberry Pi 5 (64-bit) is required for real-time decoding (measured factor 0.29
 
 `datvrx` / `dvbstool` (**DATVision by Daniel HB9IIU**, GPLv3, <https://github.com/HB9IIU/DATVision>) are not my work. Builds for the Raspberry Pi are included in `RTL-SDR-datvRX-Dienst/arm*/` for convenience - source, documentation and current versions are on HB9IIU's page; see `RTL-SDR-datvRX-Dienst/DATVRX-HINWEIS.md` and `arm/BAUEN.html`.
 
+## Changes / Änderungen
+
+**0.5.3**
+- *Fix:* wide signals (beacon, 1.5 MS/s on the 2.88 MS/s window; 1 MS/s on 2.4 MS/s) are now centred in the window (`datvrx_rx.sh`: reserve 60 → 250 kHz). Before, the upper edge of the beacon touched the window edge: lock, but only bad frames (MER 4.3 dB).
+- *Tip:* `verstaerkung_db = 0` (tuner auto gain) in `dienst.conf` decodes the beacon with R820T sticks (NooElec Nano 2) where fixed gain 40 gave too little level (QPSK 4/5, MER 8.0 dB, 2382 good / 0 bad frames).
+- *Fix (optional decoder build):* `RTL-SDR-datvRX-Dienst/arm64/datvrx.fix` + `datvrx_fix_traegerwahl.patch` fix a wrong carrier pick (wrong symbol rate, no lock; DL1LQ case) - see `DATVRX-HINWEIS.md`. The installer still installs the unchanged `datvrx.generic`.
+- *Deutsch:* Breite Signale (Bake 1,5 MS/s im 2,88-MS/s-Fenster, 1 MS/s bei 2,4 MS/s) liegen jetzt in der Fenstermitte (Reserve 60 → 250 kHz in `datvrx_rx.sh`); vorher Lock, aber nur fehlerhafte Frames. Tipp: `verstaerkung_db = 0` = Tuner-Automatik für die Bake mit R820T-Sticks. Optional: `datvrx.fix` behebt eine falsche Trägerwahl (falsche Symbolrate, kein Lock).
+
+**0.5.2** – 2026-11-20 – see Git history.
+
 ## License
 
 MIT – see [`LICENSE`](LICENSE). `datvrx` (DATVision, HB9IIU) is GPLv3 - see `RTL-SDR-datvRX-Dienst/DATVRX-LICENSE-GPLv3.txt`.

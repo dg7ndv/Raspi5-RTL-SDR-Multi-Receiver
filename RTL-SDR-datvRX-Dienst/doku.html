@@ -351,7 +351,7 @@
 <p>Datei neben dem Programm (Vorlage: <code>dienst.conf.beispiel</code>, mit Erklärungen). Vorrang: Kommandozeile &gt; <code>dienst.conf</code> &gt; <code>~/.leandvb-GUI/parameters.json</code> (LO/ppm) &gt; Standard. Andere Datei: <code>--config DATEI</code>.</p>
 <table><tr><th>Eintrag</th><th>Bedeutung</th></tr>
 <tr><td><code>lo_mhz</code>, <code>ppm</code></td><td>LNB-Oszillator und Stick-Korrektur dieses Standorts</td></tr>
-<tr><td><code>verstaerkung_db</code>, <code>stick_nr</code></td><td>Tuner-Verstärkung, Stick-Nummer (rtl_sdr -d)</td></tr>
+<tr><td><code>verstaerkung_db</code>, <code>stick_nr</code></td><td>Tuner-Verstärkung, Stick-Nummer (rtl_sdr -d). <b>0 = Tuner-Automatik</b> (<code>rtl_sdr -g 0</code>): bei schwachen/breiten Signalen, z.&nbsp;B. der Bake mit NooElec Nano 2 (R820T), liefert der feste Wert 40 manchmal zu wenig Pegel</td></tr>
 <tr><td><code>bake_sekunden_je_versuch</code></td><td>Wartezeit der Bake-Prüfung je Versuch</td></tr>
 <tr><td><code>auto_scan</code>, <code>scan_sekunden_je_signal</code>, <code>stick_frei_nach_sekunden</code></td><td>Scan-Verhalten</td></tr>
 <tr><td><code>http_port</code>, <code>multicast</code>, <code>multicast_port</code></td><td>Webseite/Stream (8554) und UDP-Multicast (RTL1 230.0.0.30:1234, RTL2 230.0.0.31:1234; .20 nutzt der Tesla-Switcher)</td></tr>

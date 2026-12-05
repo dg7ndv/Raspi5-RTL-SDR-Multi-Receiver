@@ -17,3 +17,5 @@ programme.txt
 RTL-SDR-datvRX-Dienst/prog.txt
 MQTT_UDP_Abstimmung.md
 /datvrx
+# Sicherungskopien
+*.vor_*

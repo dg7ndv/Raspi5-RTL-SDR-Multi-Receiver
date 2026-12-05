@@ -6,7 +6,7 @@
 # --- Empfang (LNB und RTL-Stick dieses Standorts) -----------------------------------------------------------
 lo_mhz = 9540.054                  # Oszillator des LNB in MHz (Standard: lnb_lo aus ~/.leandvb-GUI/parameters.json, sonst 9540)
 ppm = 0                            # Frequenzkorrektur des RTL-Sticks in ppm (Standard: ppm aus parameters.json, sonst 0)
-verstaerkung_db = 40               # Tuner-Verstaerkung des RTL-Sticks in dB
+verstaerkung_db = 40               # Tuner-Verstaerkung des RTL-Sticks in dB; 0 = Tuner-Automatik (hilft bei der Bake / schwachen Signalen mit R820T-Sticks)
 sticks =                           # auto = beim Start alle RTL-Sticks am USB-Bus suchen (bis 10; stick_nr bleibt RTL1), oder Liste 'dg7ndv01,stx:978:25'; leer = nur stick_nr/stick2_nr
 stick2_nr =                        # zweiter Stick (RTL2): Nummer oder Seriennummer; leer = nur ein Stick. Jeder Stick bekommt eine eigene Bake-Pruefung.
 stick_nr =                         # Nummer (rtl_sdr -d) oder SERIENNUMMER des Sticks (stabil bei geaenderter USB-Reihenfolge; nicht rein numerisch), leer = 0
