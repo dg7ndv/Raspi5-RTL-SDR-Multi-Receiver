@@ -12,6 +12,7 @@
 #   --lo MHZ        LNB-Oszillator dieses Ziels (z.B. 9540.054) ) werden in die dienst.conf auf dem Ziel eingetragen - noetig, wenn der Pi
 #   --ppm N         Frequenzkorrektur des Sticks               ) an einem anderen LNB/Stick haengt (spaeter dort auch von Hand aenderbar)
 #   --mqtt HOST     MQTT-Broker fuer den Dienst (Standard der Vorlage: 192.168.0.10:1883 = Mosquitto auf dem Hauspi), wird in die dienst.conf eingetragen
+#                   --mqtt aus = GANZ OHNE MQTT (traegt 'mqtt =' leer ein): dann keine Auslagerung an andere Raspis und kein Mehr-Pi-Abgleich der Multicast-Adressen, der Dienst laeuft allein
 # Konfiguration auf dem Ziel: ~/datvrx-dienst/RTL-SDR-datvRX-Dienst/dienst.conf (aus dienst.conf.beispiel; wird bei Updates NIE ueberschrieben)
 #   --mqtt-prefix P Themen-Prefix in der dienst.conf (%h = Hostname des Pis, Vorlage: qo100/dienst/%h) - je Pi eindeutig, sonst stoeren sich mehrere Pis am Broker
 #   --no-apt        fehlende Pakete (python3-numpy, paho-mqtt, websocket-client) nicht per apt nachinstallieren
@@ -201,10 +202,10 @@ def setkey(t, k, v):
     return re.sub(r'(?m)^(%s\s*=)[^#;\n]*' % k, lambda m: '%s %s ' % (m.group(1), v), t, count=1)
 if lo:  t = setkey(t, 'lo_mhz', lo)
 if ppm: t = setkey(t, 'ppm', ppm)
-if mq:  t = setkey(t, 'mqtt', mq)
+if mq:  t = setkey(t, 'mqtt', '' if mq.lower() in ('aus', 'none', 'off') else mq)
 if mp:  t = setkey(t, 'mqtt_prefix', mp)
 open(p, 'w').write(t)
-print('eingetragen: ' + ', '.join(x for x in (('lo_mhz=' + lo) if lo else '', ('ppm=' + ppm) if ppm else '', ('mqtt=' + mq) if mq else '', ('mqtt_prefix=' + mp) if mp else '') if x))
+print('eingetragen: ' + ', '.join(x for x in (('lo_mhz=' + lo) if lo else '', ('ppm=' + ppm) if ppm else '', ('mqtt=' + ('(aus)' if mq.lower() in ('aus', 'none', 'off') else mq)) if mq else '', ('mqtt_prefix=' + mp) if mp else '') if x))
 PYX"
 fi
 R "grep -E '^(lo_mhz|ppm|verstaerkung_db|stick_nr|mqtt|mqtt_prefix|http_port) *=' '$CONF' | sed 's/  */ /g; s/ *#.*//' | tr '\n' ';'; echo"
