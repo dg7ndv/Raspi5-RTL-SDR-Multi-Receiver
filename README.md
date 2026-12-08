@@ -27,7 +27,7 @@ Watch the streams in VLC, in the **MultiPlayer** (one player per stick) or in th
 ## Features
 
 - Auto scan, auto distribution of new signals to free sticks, beacon offset per stick
-- Web interface (`http://<Pi>:8554/`), JSON API (`/api/v1/sticks`), optional MQTT
+- Web interface (`http://<Pi>:8554/`) with CPU load (system, service), temperature and min/max of the last 10 min, warning above 80 °C; JSON API (`/api/v1/sticks`), optional MQTT (`<prefix>/cpu`)
 - UDP multicast stream per stick (`230.0.0.30:1234`, `…31`, …)
 - **Several Pis**: each Pi announces its UDP base address via MQTT (`qo100/udp/<host>`) and takes the next free one (30, 40, 50 …); the client finds all of them
 - Clients: `multiplayer.py` (Tk, several Pis), leandvb-GUI (sticks as tuners), VLC playlist `/qo100.m3u`
